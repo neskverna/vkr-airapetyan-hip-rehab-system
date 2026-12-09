@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mojshag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mojshag}
+      POSTGRES_DB: ${POSTGRES_DB:-mojshag}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mojshag} -d ${POSTGRES_DB:-mojshag}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-mojshag}:${POSTGRES_PASSWORD:-mojshag}@db:5432/${POSTGRES_DB:-mojshag}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  # Production: собранный фронтенд в nginx, http://localhost
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    profiles: ["prod"]
+
+  # Development: Vite с горячей перезагрузкой, http://localhost:5173
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    depends_on:
+      - api
+    profiles: ["dev"]
+
+volumes:
+  postgres_data:
