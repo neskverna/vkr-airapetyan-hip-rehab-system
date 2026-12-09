@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+@import 'tailwindcss';
+
+/* Цвета карточек материалов приходят из API (поле color), поэтому
+   Tailwind не видит их в исходниках — подключаем явно */
+@source inline("from-sky-400 to-brand from-teal to-emerald-600 from-violet-400 to-indigo-600 from-cyan-500 to-sky-700 from-emerald-400 to-teal from-rose-400 to-rose-600");
+
+@theme {
+  --font-sans: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --color-ink: #0f2a3d;
+  --color-brand: #0b6e8a;
+  --color-brand-dark: #0a5f9e;
+  --color-teal: #14a39a;
+  --color-canvas: #f2f9fb;
+}
+
+@layer base {
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: linear-gradient(160deg, #d6ebf2, #e4f6f3) fixed;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  h1, h2, h3, p, li, span, div { overflow-wrap: break-word; }
+  :focus-visible { outline: 3px solid color-mix(in oklab, var(--color-teal) 70%, white); outline-offset: 2px; }
+}
+
+@utility card-shadow {
+  box-shadow: 0 8px 24px -8px rgba(11, 110, 138, 0.18), 0 2px 6px rgba(11, 110, 138, 0.06);
+}
