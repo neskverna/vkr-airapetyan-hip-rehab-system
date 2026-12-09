@@ -17,6 +17,8 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-mojshag}:${POSTGRES_PASSWORD:-mojshag}@db:5432/${POSTGRES_DB:-mojshag}
+      # Часовой пояс пациента: от него зависит «сегодня» в ежедневных списках и день восстановления
+      TZ: ${TZ:-Europe/Moscow}
     depends_on:
       db:
         condition: service_healthy
